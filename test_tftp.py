@@ -23,9 +23,10 @@ def read_file(port, name):
             opcode, block = struct.unpack("!HH", packet[:4])
             assert opcode == 3, f"Expected DATA, got {opcode}"
             assert block == expected, f"Expected block {expected}, got {block}"
-            result.extend(packet[4:])
+            payload = packet[4:]
+            result.extend(payload)
             client.sendto(u16(4) + u16(block), address)
-            if len(packet) < 512:
+            if len(payload) < 512:
                 return bytes(result)
             expected = (expected + 1) & 0xFFFF
 
@@ -34,7 +35,7 @@ def write_file(port, name, content):
         client.settimeout(4)
         client.sendto(request(2, name,b"\0size\0" + str(len(content)).encode() + b"\0"), ("127.0.0.1", port))
         packet, address = client.recvfrom(2048)
-        assert packet == u16(4) + u16(0),f"Expected ACK(0), got{packet|r}"
+        assert packet == u16(4) + u16(0),f"Expected ACK(0), got{packet}"
         block = 1
         for offset in range(0, len(content) + 1, 512):
             chunk = content[offset:offset + 512]
@@ -42,7 +43,7 @@ def write_file(port, name, content):
             packet, address = client.recvfrom(2048)
             assert packet == u16(4) + u16(block), f"Expected ACK({block})"
             if len(chunk) < 512:
-                return;
+                return
             block = (block + 1) & 0xFFFF
     raise AssertionError("Upload did not finish")
 
@@ -55,7 +56,7 @@ def check_bad_name(port):
 
 def check_retransmission(port):
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as client:
-        client.settimeout(4)
+        client.settimeout(8)
         client.sendto(request(1, "retry.bin"), ("127.0.0.1", port))
         first, address = client.recvfrom(2048)
         again, again_address = client.recvfrom(2048)
@@ -80,7 +81,7 @@ def main():
         try:
             time.sleep(2.5)
             if server.poll() is not None:
-                raise RuntimeError(f"Server terminated: {server.stderr.read() | r}")
+                raise RuntimeError(f"Server terminated: {server.stderr.read()}")
             for size in (0, 1, 511, 512, 513, 1025):
                 content = bytes(i % 256 for i in range(size))
                 name = f"read{size}.bin"

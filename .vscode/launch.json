@@ -24,6 +24,18 @@
       ],
       "cwd": "${workspaceFolder}",
       "preLaunchTask": "CMake: build (Linux Debug)"
+    },
+    {
+      "name": "Run test_tftp.py",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/test_tftp.py",
+      "args": [
+        "${workspaceFolder}/build-linux-debug/tftp_server"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "preLaunchTask": "CMake: build (Linux Debug)"
     }
   ]
 }
