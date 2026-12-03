@@ -12,6 +12,18 @@
       "environment": [],
       "console": "externalTerminal",
       "preLaunchTask": "CMake: build"
+    },
+    {
+      "name": "Debug tftp_server (CodeLLDB, Linux)",
+      "type": "codelldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/build-linux-debug/tftp_server",
+      "args": [
+        "${workspaceFolder}",
+        "6969"
+      ],
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "CMake: build (Linux Debug)"
     }
   ]
 }
