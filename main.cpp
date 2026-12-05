@@ -369,7 +369,7 @@ int main(int argc, char *argv[]) {
   }
 #endif
 
-  Socket listener = open_udp_socket(static_cast<std::uint16_t>(port), false);
+  Socket listener = open_udp_socket(static_cast<std::uint16_t>(port), true);
   if (listener == INVALID_UDP_SOCKET) {
     std::cerr << "Failed to open UDP socket on port " << port << std::endl;
 #ifdef _WIN32
